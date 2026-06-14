@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Processing | LecturAI{% endblock %}
+{% block page_id %}processing{% endblock %}
+
+{% block content %}
+{% set current_progress = lecture.progress_percent if lecture.progress_percent is not none else progress_for(lecture.processing_stage, lecture.status) %}
+<div class="px-4 py-6 sm:px-6 lg:px-10">
+    <header class="mx-auto flex w-full max-w-6xl items-center justify-between rounded-[2rem] border border-white/10 bg-slate-950/60 px-5 py-4 shadow-glass backdrop-blur-2xl sm:px-6">
+        <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-slate-200">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 text-white shadow-glow">L</span>
+            LecturAI
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-cyan-300/40 hover:bg-white/10 hover:text-white">Back to dashboard</a>
+    </header>
+
+    <main class="mx-auto mt-8 w-full max-w-4xl">
+        <section data-processing-root data-lecture-id="{{ lecture.id }}" data-job-id="{{ lecture.job_id or '' }}" class="rounded-[2rem] border border-white/10 bg-slate-950/60 p-8 shadow-glow backdrop-blur-2xl sm:p-10">
+            <div class="text-center">
+                <div class="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-cyan-100">Lecture Processing</div>
+                <h1 class="mt-5 font-display text-4xl font-bold text-white sm:text-5xl">{{ lecture.original_filename }}</h1>
+                <p id="processing-status" class="mt-4 text-lg font-medium text-slate-200">{{ lecture.processing_stage }}</p>
+                <p class="mt-2 text-sm leading-7 text-slate-400">Your lecture is being processed in the background. This page updates automatically.</p>
+            </div>
+
+            <div class="mt-8 rounded-full border border-white/10 bg-white/5 p-2 shadow-glass">
+                <div class="h-3 overflow-hidden rounded-full bg-slate-900/80">
+                    <div id="processing-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 transition-all duration-700" style="width: {{ current_progress }}%"></div>
+                </div>
+                <div class="mt-3 flex items-center justify-between px-1 text-xs uppercase tracking-[0.24em] text-slate-400">
+                    <span>Progress</span>
+                    <span id="processing-progress-label">{{ current_progress }}%</span>
+                </div>
+            </div>
+
+            <div class="mt-8 grid gap-4">
+                {% for step in processing_steps %}
+                    <div data-stage-name="{{ step }}" class="flex items-center gap-4 rounded-[1.5rem] border border-white/10 bg-white/5 px-5 py-4 shadow-glass">
+                        <div class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-slate-900/70 text-sm font-bold text-slate-300">{{ loop.index }}</div>
+                        <div>
+                            <p class="text-base font-semibold text-white">{{ step }}</p>
+                            <p class="text-sm text-slate-400">{% if loop.first %}FFmpeg{% elif loop.index == 2 %}Whisper{% elif loop.index > 2 %}Gemini{% endif %}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div id="processing-error" class="mt-6 hidden rounded-[1.75rem] border border-rose-400/25 bg-rose-500/10 px-5 py-4 text-sm leading-7 text-rose-100"></div>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <div id="processing-spinner" class="inline-flex items-center gap-3 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-5 py-3 text-sm font-medium text-cyan-100">
+                    <span class="inline-flex h-5 w-5 animate-spin rounded-full border-2 border-cyan-200/30 border-t-cyan-200"></span>
+                    Processing in background
+                </div>
+                <form id="retry-form" method="post" action="{{ url_for('retry_lecture', lecture_id=lecture.id) }}" class="hidden">
+                    <button type="submit" class="rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:scale-[1.02]">Retry</button>
+                </form>
+                <a id="result-link" href="{{ url_for('result', lecture_id=lecture.id) }}" class="hidden rounded-full border border-white/10 bg-white/10 px-6 py-3 text-sm font-medium text-slate-100 transition hover:border-cyan-300/40 hover:bg-white/15">Open Result</a>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

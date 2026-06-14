@@ -1,0 +1,131 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Lecture Output | LecturAI{% endblock %}
+{% block page_id %}result{% endblock %}
+
+{% block content %}
+<div class="px-4 py-6 sm:px-6 lg:px-10">
+    <header class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 rounded-[2rem] border border-white/10 bg-slate-950/60 px-5 py-4 shadow-glass backdrop-blur-2xl sm:px-6">
+        <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.24em] text-slate-200">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 text-white shadow-glow">L</span>
+            LecturAI
+        </a>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{{ url_for('dashboard') }}" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-cyan-300/40 hover:bg-white/10 hover:text-white">Back</a>
+            <a href="{{ url_for('download_pdf', lecture_id=lecture.id) }}" class="rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:scale-[1.02]">Download PDF</a>
+        </div>
+    </header>
+
+    <main class="mx-auto mt-8 w-full max-w-7xl">
+        <section class="rounded-[2rem] border border-white/10 bg-slate-950/60 p-8 shadow-glow backdrop-blur-2xl sm:p-10">
+            <div class="flex flex-wrap items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-cyan-100">Lecture Output</div>
+                    <h1 class="mt-5 font-display text-4xl font-bold text-white sm:text-5xl">{{ lecture.original_filename }}</h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-300">Clean transcript, structured summary, and interactive quiz generated from your lecture pipeline.</p>
+                </div>
+                <div class="flex flex-col gap-3 text-sm">
+                    <div class="rounded-[1.75rem] border border-emerald-300/20 bg-emerald-400/10 px-5 py-4 text-emerald-100 shadow-glass">Processed successfully</div>
+                    <div class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-center font-semibold uppercase tracking-[0.2em] text-slate-300">{{ generation_mode }}</div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex flex-wrap gap-3" data-tabs>
+                <button type="button" data-tab-target="transcript" class="rounded-full border border-cyan-300/25 bg-cyan-400/10 px-5 py-2.5 text-sm font-semibold text-cyan-100">Transcript</button>
+                <button type="button" data-tab-target="summary" class="rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10">Summary</button>
+                <button type="button" data-tab-target="quiz" class="rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10">Quiz</button>
+            </div>
+
+            <div class="mt-8">
+                <section data-tab-panel="transcript" class="space-y-5">
+                    {% if transcript_missing %}
+                        <div class="rounded-[1.75rem] border border-amber-300/25 bg-amber-400/10 px-5 py-4 text-sm leading-7 text-amber-100">{{ transcript_text }}</div>
+                    {% else %}
+                        <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 shadow-glass">
+                            <h2 class="text-2xl font-bold text-white">Clean Transcript</h2>
+                            <div class="mt-5 space-y-4 text-sm leading-8 text-slate-200 sm:text-base">
+                                {% for paragraph in transcript_text.split('\n\n') %}
+                                    {% if paragraph.strip() %}
+                                        <p>{{ paragraph }}</p>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </section>
+
+                <section data-tab-panel="summary" class="hidden space-y-6">
+                    <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 shadow-glass">
+                        <h2 class="text-2xl font-bold text-white">Bullet Summary</h2>
+                        <ul class="mt-5 grid gap-3">
+                            {% for item in summary_data.key_points %}
+                                <li class="rounded-2xl border border-white/10 bg-slate-900/70 px-4 py-3 text-sm leading-7 text-slate-200">{{ item }}</li>
+                            {% else %}
+                                <li class="rounded-2xl border border-white/10 bg-slate-900/70 px-4 py-3 text-sm text-slate-300">No key points were generated.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 shadow-glass">
+                        <h2 class="text-2xl font-bold text-white">Paragraph Summary</h2>
+                        <div class="mt-5 space-y-4 text-sm leading-8 text-slate-200 sm:text-base">
+                            {% for paragraph in summary_data.explanation %}
+                                <p>{{ paragraph }}</p>
+                            {% else %}
+                                <p class="text-slate-300">No explanation was generated.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 shadow-glass">
+                        <h2 class="text-2xl font-bold text-white">Important Terms</h2>
+                        <div class="mt-5 grid gap-4 lg:grid-cols-2">
+                            {% for item in summary_data.important_terms %}
+                                <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-5">
+                                    <p class="text-lg font-semibold text-white">{{ item.term }}</p>
+                                    <p class="mt-3 text-sm leading-7 text-slate-300">{{ item.definition }}</p>
+                                </div>
+                            {% else %}
+                                <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-5 text-sm text-slate-300">No important terms were generated.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+
+                <section data-tab-panel="quiz" class="hidden space-y-6" data-quiz-container data-lecture-id="{{ lecture.id }}">
+                    <div class="flex items-center justify-between rounded-[1.75rem] border border-white/10 bg-white/5 p-6 shadow-glass">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Quiz</h2>
+                            <p class="mt-2 text-sm text-slate-300">Answer all questions and submit your quiz for a score report</p>
+                        </div>
+                        <div id="quiz-score-display" class="rounded-full border border-cyan-300/40 bg-cyan-400/10 px-6 py-3 text-lg font-bold text-cyan-100">Score: 0/{{ quiz_items|length }}</div>
+                    </div>
+                    {% for item in quiz_items %}
+                        <article data-quiz-card data-answer="{{ item.answer }}" class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 shadow-glass">
+                            <h2 class="text-xl font-bold text-white">{{ loop.index }}. {{ item.question }}</h2>
+                            <div class="mt-5 grid gap-3">
+                                {% for option in item.options %}
+                                    <button type="button" data-option-id="{{ option.id }}" class="quiz-option group flex w-full items-center gap-4 rounded-3xl border border-white/10 bg-slate-900/70 px-5 py-4 text-left text-sm text-slate-200 transition hover:border-cyan-300/40 hover:bg-slate-900" aria-pressed="false">
+                                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-bold text-slate-200 transition">{{ option.id }}</span>
+                                        <span class="leading-7">{{ option.text }}</span>
+                                    </button>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-5 flex flex-wrap items-center gap-4">
+                                <button type="button" data-check-answer class="rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:scale-[1.02]">Check Answer</button>
+                                <p data-quiz-feedback class="hidden text-sm font-medium"></p>
+                            </div>
+                        </article>
+                    {% else %}
+                        <div class="rounded-[1.75rem] border border-white/10 bg-white/5 p-6 text-sm text-slate-300 shadow-glass">No quiz questions were generated.</div>
+                    {% endfor %}
+                    {% if quiz_items %}
+                    <div class="flex gap-4">
+                        <button id="submit-quiz-button" class="rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:scale-[1.02]">Submit Quiz & View Report</button>
+                        <a href="{{ url_for('view_report_card', lecture_id=lecture.id) }}" class="rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10">View Previous Reports</a>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LecturAI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        ink: '#060816',
+                        panel: '#0f172a',
+                        border: 'rgba(148, 163, 184, 0.18)',
+                    },
+                    boxShadow: {
+                        glow: '0 24px 80px rgba(91, 33, 182, 0.28)',
+                        glass: '0 24px 60px rgba(2, 6, 23, 0.45)',
+                    },
+                    backgroundImage: {
+                        hero: 'radial-gradient(circle at top, rgba(99, 102, 241, 0.22), transparent 38%), radial-gradient(circle at bottom right, rgba(168, 85, 247, 0.18), transparent 34%), linear-gradient(135deg, #040612 0%, #0b1024 45%, #120f2b 100%)',
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body data-page="{% block page_id %}default{% endblock %}" class="min-h-full bg-hero bg-fixed font-sans text-slate-100 {% block body_class %}{% endblock %}">
+    <div class="fixed inset-0 -z-20 overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.14),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(168,85,247,0.16),_transparent_32%)]"></div>
+        <div class="absolute left-[-10%] top-[-8%] h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl animate-pulse"></div>
+        <div class="absolute right-[-8%] top-[12%] h-96 w-96 rounded-full bg-violet-500/20 blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-[-10%] left-[24%] h-80 w-80 rounded-full bg-indigo-500/15 blur-3xl animate-pulse"></div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="fixed inset-x-0 top-4 z-50 mx-auto flex max-w-3xl flex-col gap-3 px-4">
+                {% for category, message in messages %}
+                    <div class="rounded-2xl border px-4 py-3 text-sm shadow-glass backdrop-blur-xl {% if category == 'success' %}border-emerald-400/30 bg-emerald-500/12 text-emerald-100{% else %}border-rose-400/30 bg-rose-500/12 text-rose-100{% endif %}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="relative min-h-screen">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

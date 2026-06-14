@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Large media files
+uploads/
+audio/
+*.mp4
+*.wav
+*.m4a
+
+# Generated outputs (keep outputs folder but ignore large files)
+outputs/*.pdf
+outputs/*.txt
+outputs/audio/
+outputs/json/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Cache
+.cache/
+*.cache
+
+# Node (if applicable)
+node_modules/
+npm-debug.log
+
+# Build directories
+*.pycache
+.pytest_cache/

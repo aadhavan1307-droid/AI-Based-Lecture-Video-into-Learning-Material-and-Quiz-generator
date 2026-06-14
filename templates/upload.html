@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload | AI Lecture Learning System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="page page-app">
+    <main class="app-shell page-transition">
+        <header class="topbar">
+            <div>
+                <div class="brand-mark">Upload Video</div>
+                <h1>Upload MP4 lecture</h1>
+                <p>After upload, FFmpeg extracts audio, Whisper creates internal text, and the result is summarized for study.</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="{{ url_for('dashboard') }}" class="secondary-button">Back</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-stack page-alerts">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="upload-grid">
+            <article class="surface-card hover-card">
+                <div class="section-head">
+                    <div>
+                        <span class="metric-label">MP4 only</span>
+                        <h2>Choose your lecture</h2>
+                    </div>
+                </div>
+                <form method="POST" enctype="multipart/form-data" id="uploadForm" class="upload-form">
+                    <label class="dropzone" id="dropzone" for="video">
+                        <div class="dropzone-icon"></div>
+                        <strong id="fileLabel">Drag & drop MP4 here</strong>
+                        <span>or click to browse. Max configured upload: {{ max_upload_mb }}MB.</span>
+                        <input type="file" id="video" name="video" accept=".mp4,video/mp4" required>
+                    </label>
+
+                    <div class="progress-shell" id="progressWrapper" hidden>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-meta">
+                            <span id="progressText">0%</span>
+                            <span id="progressStatus">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="alert-stack" id="uploadAlerts" hidden>
+                        <div class="alert alert-error" id="uploadAlertText">Upload failed.</div>
+                    </div>
+
+                    <button type="submit" class="primary-button" id="uploadButton">Upload Video</button>
+                </form>
+            </article>
+            <article class="surface-card hover-card pipeline-card">
+                <span class="metric-label">Pipeline</span>
+                <ol class="pipeline-list">
+                    <li>Upload MP4</li>
+                    <li>Extract 16 kHz audio with FFmpeg</li>
+                    <li>Transcribe internally with Whisper</li>
+                    <li>Generate short notes and key concepts</li>
+                    <li>Build MCQ quiz and summary PDF</li>
+                </ol>
+            </article>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
